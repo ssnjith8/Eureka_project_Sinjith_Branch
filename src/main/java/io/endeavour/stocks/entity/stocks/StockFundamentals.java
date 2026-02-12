@@ -132,6 +132,17 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     @Column(name = "current_ratio")
     private BigDecimal currentRatio;
 
+    @Transient //This field is not tied to any column or table in the database
+    private BigDecimal cumulativeReturn;
+
+    public BigDecimal getCumulativeReturn() {
+        return cumulativeReturn;
+    }
+
+    public void setCumulativeReturn(BigDecimal cumulativeReturn) {
+        this.cumulativeReturn = cumulativeReturn;
+    }
+
     /**
      * Custom getter method to simulate a Join sectorName instance variable is not present,
      * but this getter method makes Jackson library generate it on the JSON side
