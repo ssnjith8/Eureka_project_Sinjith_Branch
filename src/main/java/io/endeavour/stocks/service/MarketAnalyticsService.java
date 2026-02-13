@@ -203,7 +203,62 @@ public class MarketAnalyticsService {
         return stockFundamentalsRepository.getNonNullCurrentRatioStocks();
     }
 
+
     public List<StockFundamentals> getTopNPerformingStocks(LocalDate fromDate, LocalDate toDate, int num){
+        List<StockFundamentals> allStocksList = getAllStocksWithCumulativeReturn(fromDate, toDate);
+
+        List<StockFundamentals> finalOutputList = allStocksList.stream()
+                .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
+                .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
+                .limit(num)
+                .toList();
+
+        return finalOutputList;
+    }
+
+    public List<SubSectorVO> getTopPerformingStocksEachSubSector(int num, LocalDate fromDate, LocalDate toDate){
+        List<StockFundamentals> allStocksWithCumulativeReturnList = getAllStocksWithCumulativeReturn(fromDate, toDate);
+
+        Map<String, List<StockFundamentals>> stocksListBySubSectorNameMap = allStocksWithCumulativeReturnList.stream()
+                .collect(Collectors.groupingBy(StockFundamentals::getSubSectorName));
+
+        List<SubSectorVO> finalOutputList = new ArrayList<>();
+
+        stocksListBySubSectorNameMap.forEach((subSectorName, stocksList) -> {
+            List<StockFundamentals> topStocksList = stocksList.stream()
+                    .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
+                    .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
+                    .limit(num)
+                    .toList();
+
+            SubSectorVO subSectorVO = new SubSectorVO();
+
+            subSectorVO.setSubSectorName(subSectorName);
+            List<StockVO> topStocks = new ArrayList<>();
+
+            topStocksList.forEach(topStock -> {
+                subSectorVO.setSubSectorID(topStock.getSubSectorID());
+                subSectorVO.setSectorName(topStock.getSectorName());
+
+                StockVO stockVO = new StockVO();
+                stockVO.setTickerName(topStock.getTickerName());
+                stockVO.setTickerSymbol(topStock.getTickerSymbol());
+                stockVO.setCumulativeReturn(topStock.getCumulativeReturn());
+                stockVO.setMarketCap(topStock.getMarketCap());
+                topStocks.add(stockVO);
+            });
+            subSectorVO.setTopStocks(topStocks);
+            finalOutputList.add(subSectorVO);
+        });
+        finalOutputList.sort(Comparator.comparing(SubSectorVO::getSubSectorName));
+        return finalOutputList;
+    }
+
+    /**
+     * Method that returns List of all Stock Fundamental entities along with their cumulative returns for the
+     * requested time Period
+     */
+    private List<StockFundamentals> getAllStocksWithCumulativeReturn(LocalDate fromDate, LocalDate toDate) {
         List<StockFundamentals> allStocksList = stockFundamentalsRepository.findAll();
 
         List<String> allTickerSymbolsList = allStocksList.stream()
@@ -230,13 +285,6 @@ public class MarketAnalyticsService {
         allStocksList.forEach(eachStock -> {
             eachStock.setCumulativeReturn(cumulativeReturnByTickerMap.get(eachStock.getTickerSymbol()));
         });
-
-        List<StockFundamentals> finalOutputList = allStocksList.stream()
-                .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
-                .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
-                .limit(num)
-                .toList();
-
-        return finalOutputList;
+        return allStocksList;
     }
 }

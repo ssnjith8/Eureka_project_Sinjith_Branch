@@ -2,6 +2,7 @@ package io.endeavour.stocks.entity.stocks;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.endeavour.stocks.vo.TopStockBySectorVO;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -11,6 +12,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "stock_fundamentals", schema = "endeavour")
+@Schema(name = "StockFundamentals", description = "Represents a unique stock and its key financial parameters")
 //This annotation gives a name identifier to the query, contains the actual SQL query and a reference to a RowMapper equivalent
 @NamedNativeQuery(name = "StockFundamentals.TopStockBySector", query = """
 	with sector_toprank as (
@@ -78,6 +80,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
 
     @Column(name = "ticker_symbol")
     @Id //Added because ticker_symbol is the primary key for this table
+    @Schema(name = "Ticker Symbol", description = "Unique symbol that represents a company and its Stock in the Equity Stock Market", example = "AMD")
     private String tickerSymbol;
 
     @OneToOne
@@ -127,12 +130,21 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     }
 
     @Column(name = "market_cap")
+    @Schema(name = "Market Cap",
+            description = "Represents the dollar amount of the Market Capitalization of the company. The higher the value, more valuable the company to investors",
+    example = "350845316945")
     private BigDecimal marketCap;
 
     @Column(name = "current_ratio")
+    @Schema(name = "Current Ratio",
+            description = "Value that represents the ratio of short term assets to liabilities. Shows if a company can meet its short term obligations",
+    example = "2.34")
     private BigDecimal currentRatio;
 
     @Transient //This field is not tied to any column or table in the database
+    @Schema(name = "Cumulative Return",
+            description = "Represents a multiplication factor of the Stock growth or crash, to access Stock performance. >1 represents growth, while <1 represents crash",
+    example = "1.76")
     private BigDecimal cumulativeReturn;
 
     public BigDecimal getCumulativeReturn() {
@@ -148,6 +160,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
      * but this getter method makes Jackson library generate it on the JSON side
      * @return
      */
+    @Schema(name = "Sector Name", description = "Name of the sector to which this stock belongs", example = "Technology")
     public String getSectorName(){
         return this.getSector().getSectorName();
     }
@@ -157,6 +170,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
      * but this getter method makes Jackson library generate it on the JSON side
      * @return
      */
+    @Schema(name = "SubSector Name", description = "Name of the Sub Sector to which this stock belongs", example = "Semiconductors")
     public String getSubSectorName(){
         return this.getSubSector().getSubSectorName();
     }
@@ -166,6 +180,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
      * but this getter method makes Jackson library generate it on the JSON side
      * @return
      */
+    @Schema(name = "Ticker Name", description = "Name of the company", example = "Advanced Micro Devices Inc.")
     public String getTickerName(){
         return this.getStock().getTickerName();
     }
